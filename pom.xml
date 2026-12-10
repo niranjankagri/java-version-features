@@ -32,6 +32,7 @@
         <module>java21</module>
         <module>java25</module>
         <module>java27</module>
+        <module>feature-report</module>
     </modules>
 
     <properties>
