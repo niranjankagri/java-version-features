@@ -31,6 +31,7 @@
         <module>java17</module>
         <module>java21</module>
         <module>java25</module>
+        <module>java27</module>
     </modules>
 
     <properties>

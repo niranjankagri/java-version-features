@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Java 26 and 27: runtime defaults (G1 everywhere, compact object headers), post-quantum hybrid TLS key exchange, and two preview APIs (lazy constants, PEM encodings), so preview is switched on for this module.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.niranjankagri</groupId>
+        <artifactId>java-version-features</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>java27</artifactId>
+    <name>Java 27 features</name>
+
+    <properties>
+        <java.version>27</java.version>
+        <!-- Preview APIs (lazy constants, PEM) need the flag when compiling and when running. -->
+        <compiler.extra.arg>--enable-preview</compiler.extra.arg>
+        <test.jvm.args>--enable-preview</test.jvm.args>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.niranjankagri</groupId>
+            <artifactId>feature-support</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
