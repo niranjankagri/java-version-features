@@ -1,0 +1,102 @@
+# CI: every module compiled and tested on the real JDK of its version (8, 11, 17, 21, 25, 27) through
+# Maven toolchains, the synchronized-pinning test a second time on JDK 25, and the HTML feature report.
+# A second job builds the way most people will: one JDK 27 with `release` per module.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly without a code change: a new JDK update or runner image that breaks a feature shows up
+    - cron: '40 22 * * 1'   # Monday 22:40 UTC
+  workflow_dispatch:
+
+# Grouped per event too, so the weekly run and a push run on main never cancel each other
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  toolchains:
+    name: Each module on its own JDK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # Several JDKs in one step; the last one (27) becomes JAVA_HOME and runs Maven. setup-java also
+      # sets JAVA_HOME_<version>_X64 for each, which the next step turns into a toolchains file.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            11
+            17
+            21
+            25
+            27
+          cache: maven
+      - name: Write the toolchains file (one entry per JDK)
+        run: |
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<toolchains>'
+            for v in 8 11 17 21 25 27; do
+              home_var="JAVA_HOME_${v}_X64"
+              echo "  <toolchain><type>jdk</type><provides><version>$v</version></provides>"
+              echo "    <configuration><jdkHome>${!home_var}</jdkHome></configuration></toolchain>"
+            done
+            echo '</toolchains>'
+          } > "$RUNNER_TEMP/toolchains.xml"
+          cat "$RUNNER_TEMP/toolchains.xml"
+      - name: Build and test (8 modules, 6 JDKs) and write the feature report
+        run: ./mvnw -B -Ptoolchains -t "$RUNNER_TEMP/toolchains.xml" verify
+      - name: Feature report into the run summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### Feature report"
+            echo
+            echo "| Module | Feature | Since | JEP | JDK | Result | Observed |"
+            echo "|---|---|---|---|---|---|---|"
+            cat */target/feature-log/*.tsv | sort -t$'\t' -k1,1 -k3,3n | \
+              awk -F'\t' '{ printf "| %s | %s | %s | %s | %s | %s | %s |\n", $1, $2, $3, $4, $7, $8, $9 }'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the HTML feature report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: feature-report
+          path: feature-report/target/feature-report/
+          if-no-files-found: warn
+          retention-days: 30
+      # JUnit XML only, as its own artifact: the CI results collection of
+      # automation-coverage-quality-intelligence can import it
+      - name: Keep the JUnit results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-results
+          path: |
+            */target/surefire-reports/TEST-*.xml
+            */target/surefire-reports-jdk25/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 30
+
+  release-flag:
+    name: One JDK 27, release per module
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '27'
+          cache: maven
+      - name: Build and test (javac checks each module against its own release's API)
+        run: ./mvnw -B verify
