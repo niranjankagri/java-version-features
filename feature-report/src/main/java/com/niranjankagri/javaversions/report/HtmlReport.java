@@ -85,7 +85,8 @@ public final class HtmlReport {
 
     private static void appendModule(StringBuilder html, String module, List<FeatureRow> rows) {
         String[] title = MODULE_TITLES.getOrDefault(module, module + "|").split("\\|", 2);
-        html.append("<h2>").append(escape(title[0])).append(" <small>").append(escape(title[1]))
+        // The id makes each module linkable: index.html#java21
+        html.append("<h2 id=\"").append(escape(module)).append("\">").append(escape(title[0])).append(" <small>").append(escape(title[1]))
                 .append(" &middot; module <code>").append(escape(module)).append("</code></small></h2>\n")
                 .append("<table>\n<tr><th>Feature</th><th>Since</th><th>JEP</th><th>Proven by</th>")
                 .append("<th>Ran on JDK</th><th>Result</th><th>What the test saw</th></tr>\n");

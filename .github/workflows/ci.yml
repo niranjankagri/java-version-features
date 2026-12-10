@@ -74,16 +74,24 @@ jobs:
           path: feature-report/target/feature-report/
           if-no-files-found: warn
           retention-days: 30
-      # JUnit XML only, as its own artifact: the CI results collection of
-      # automation-coverage-quality-intelligence can import it
-      - name: Keep the JUnit results
+      # JUnit XML only, as artifacts of their own: the CI results collection of
+      # automation-coverage-quality-intelligence imports them. Two artifacts, because the virtual-thread
+      # tests run twice (JDK 21 and JDK 25) under the same test names: one folder each keeps the two runs
+      # apart instead of mixing two results per test into one import.
+      - name: Keep the JUnit results (each module on its own JDK)
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: junit-results
-          path: |
-            */target/surefire-reports/TEST-*.xml
-            */target/surefire-reports-jdk25/TEST-*.xml
+          path: '*/target/surefire-reports/TEST-*.xml'
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Keep the JUnit results (virtual-thread tests again on JDK 25)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-results-jdk25
+          path: java21/target/surefire-reports-jdk25/TEST-*.xml
           if-no-files-found: warn
           retention-days: 30
 
