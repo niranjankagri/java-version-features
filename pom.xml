@@ -27,6 +27,7 @@
     <modules>
         <module>feature-support</module>
         <module>java08</module>
+        <module>java11</module>
     </modules>
 
     <properties>
