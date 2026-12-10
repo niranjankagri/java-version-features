@@ -29,6 +29,7 @@
         <module>java08</module>
         <module>java11</module>
         <module>java17</module>
+        <module>java21</module>
     </modules>
 
     <properties>

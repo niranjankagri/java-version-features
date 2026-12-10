@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Java 18 to 21: virtual threads, record patterns, pattern matching for switch, sequenced collections; plus the Java 24 change to virtual threads in synchronized code, run on JDK 21 and JDK 25 to show the difference.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.niranjankagri</groupId>
+        <artifactId>java-version-features</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>java21</artifactId>
+    <name>Java 21 features</name>
+
+    <properties>
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.niranjankagri</groupId>
+            <artifactId>feature-support</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <profiles>
+        <!--
+          With toolchains (CI): run the virtual-thread tests a second time on JDK 25, so the report shows
+          the same synchronized-pinning test on JDK 21 (pinned) and on JDK 25 (not pinned, JEP 491).
+        -->
+        <profile>
+            <id>toolchains</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>virtual-threads-on-jdk25</id>
+                                <goals>
+                                    <goal>test</goal>
+                                </goals>
+                                <configuration>
+                                    <jdkToolchain>
+                                        <version>25</version>
+                                    </jdkToolchain>
+                                    <test>VirtualThreadTest</test>
+                                    <reportsDirectory>${project.build.directory}/surefire-reports-jdk25</reportsDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>
