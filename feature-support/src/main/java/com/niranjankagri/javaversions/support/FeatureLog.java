@@ -21,18 +21,37 @@ import org.junit.jupiter.api.extension.TestWatcher;
  */
 public class FeatureLog implements TestWatcher {
 
+    // Set by the running test, read when it finishes. JUnit calls the watcher on the test's thread.
+    private static final ThreadLocal<String> OBSERVED = new ThreadLocal<String>();
+
+    /**
+     * Lets a test record what it saw, e.g. "pinned: 5 sleeps took 1003 ms", for the detail column of
+     * a passed test. Useful when the same test passes on two JDKs for different reasons.
+     */
+    public static void observed(String text) {
+        OBSERVED.set(text);
+    }
+
     @Override
     public void testSuccessful(ExtensionContext context) {
-        write(context, "PASSED", "");
+        write(context, "PASSED", takeObserved());
+    }
+
+    private static String takeObserved() {
+        String text = OBSERVED.get();
+        OBSERVED.remove();
+        return text == null ? "" : text;
     }
 
     @Override
     public void testFailed(ExtensionContext context, Throwable cause) {
+        takeObserved(); // a failure message says more than what the test saw before failing
         write(context, "FAILED", String.valueOf(cause.getMessage()));
     }
 
     @Override
     public void testAborted(ExtensionContext context, Throwable cause) {
+        takeObserved();
         write(context, "SKIPPED", String.valueOf(cause.getMessage()));
     }
 
