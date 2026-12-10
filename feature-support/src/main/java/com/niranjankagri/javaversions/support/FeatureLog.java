@@ -48,13 +48,21 @@ public class FeatureLog implements TestWatcher {
             return; // not a feature test, or run from an IDE without the Maven properties
         }
         Class<?> testClass = context.getRequiredTestClass();
+        String feature = context.getDisplayName();
+        String test = testClass.getSimpleName() + "." + context.getRequiredTestMethod().getName();
+        // One run of a parameterized test: its own name is "[1] value"; the feature is the method's name.
+        ExtensionContext parent = context.getParent().orElse(null);
+        if (parent != null && parent.getTestMethod().isPresent()) {
+            test = test + " " + feature;
+            feature = parent.getDisplayName();
+        }
         String line = String.join("\t",
                 clean(System.getProperty("feature.module", "?")),
-                clean(context.getDisplayName()),
+                clean(feature),
                 clean(since.value()),
                 since.jep() == 0 ? "" : String.valueOf(since.jep()),
                 clean(since.status()),
-                clean(testClass.getSimpleName() + "." + context.getRequiredTestMethod().getName()),
+                clean(test),
                 clean(RuntimeJdk.version()),
                 result,
                 clean(detail)) + "\n";
