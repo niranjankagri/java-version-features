@@ -26,6 +26,7 @@
     <!-- Order matters: feature-report reads the logs the other modules wrote, so it comes last. -->
     <modules>
         <module>feature-support</module>
+        <module>java08</module>
     </modules>
 
     <properties>
