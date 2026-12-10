@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  What every feature module's tests share: the @Since annotation, the FeatureTest base class and the
+  FeatureLog extension that writes one line per test, and a helper to start another JVM. Java 8 code,
+  because the java08 module runs it on a real JDK 8.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.niranjankagri</groupId>
+        <artifactId>java-version-features</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>feature-support</artifactId>
+    <name>Feature support (annotation, base test, feature log)</name>
+
+    <properties>
+        <java.version>8</java.version>
+    </properties>
+
+    <dependencies>
+        <!-- Compile scope here: the base test class and the extension are built on the JUnit API. -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

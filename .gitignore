@@ -1,0 +1,13 @@
+# Build output (classes, test results, feature logs, the HTML report)
+target/
+
+# Logs
+*.log
+
+# IDE settings
+.idea/
+.vscode/
+*.iml
+
+# Local toolchains file (paths of the JDKs on this machine)
+toolchains-local.xml

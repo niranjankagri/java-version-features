@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Java version features: what each Java release added, shown on one small order-and-payment domain and
+  proven by tests. One module per release line (8, 11, 17, 21, 25, 27). A module holds what became
+  available since the previous module, and is compiled for exactly that release, so a feature from a
+  later version cannot slip in.
+
+  Two ways to build:
+  - plain `mvnw verify` on any JDK 27: every module is compiled with `release` set to its version
+    (javac then refuses newer APIs) and its tests run on JDK 27.
+  - `mvnw -Ptoolchains -t <toolchains.xml> verify` (what CI does): every module is compiled AND tested
+    by the real JDK of its version (8, 11, 17, 21, 25, 27), chosen through Maven toolchains.
+  Each test writes one line to the feature log; the last module turns all logs into an HTML report.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.niranjankagri</groupId>
+    <artifactId>java-version-features</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>Java version features (8 to 27)</name>
+
+    <!-- Order matters: feature-report reads the logs the other modules wrote, so it comes last. -->
+    <modules>
+        <module>feature-support</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Each module sets the Java version it stands for. -->
+        <java.version>27</java.version>
+        <!-- Extra compiler/JVM flags, e.g. preview features in java27. -->
+        <compiler.extra.arg>-Xlint:-options</compiler.extra.arg>
+        <test.jvm.args></test.jvm.args>
+        <!--
+          JUnit 5 on purpose: JUnit 6 needs Java 17, and the java08 module runs its tests on a real JDK 8.
+          AssertJ 3.x still runs on Java 8.
+        -->
+        <junit.version>5.14.5</junit.version>
+        <assertj.version>3.27.7</assertj.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-core</artifactId>
+                <version>${assertj.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.niranjankagri</groupId>
+                <artifactId>feature-support</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.16.0</version>
+                    <configuration>
+                        <!-- source/target work on every javac, including JDK 8's (which has no release flag). -->
+                        <source>${java.version}</source>
+                        <target>${java.version}</target>
+                        <compilerArgs>
+                            <arg>${compiler.extra.arg}</arg>
+                        </compilerArgs>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.6.1</version>
+                    <configuration>
+                        <argLine>${test.jvm.args}</argLine>
+                        <systemPropertyVariables>
+                            <!-- Where FeatureLog writes its lines, and which module they belong to. -->
+                            <feature.log.dir>${project.build.directory}/feature-log</feature.log.dir>
+                            <feature.module>${project.artifactId}</feature.module>
+                        </systemPropertyVariables>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-toolchains-plugin</artifactId>
+                    <version>3.3.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>3.7.0</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <profiles>
+        <!--
+          Default: one JDK (27) builds everything. `release` makes javac check each module against the API
+          of its own Java version, so java08 code cannot call List.of (9) or String.isBlank (11).
+        -->
+        <profile>
+            <id>release-flag</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <plugin>
+                            <groupId>org.apache.maven.plugins</groupId>
+                            <artifactId>maven-compiler-plugin</artifactId>
+                            <configuration>
+                                <release>${java.version}</release>
+                            </configuration>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+            </build>
+        </profile>
+
+        <!--
+          CI: the real JDK of each module compiles it and runs its tests. Needs a toolchains.xml with
+          entries of type jdk, version 8, 11, 17, 21, 25 and 27 (CI writes one, see the workflow).
+        -->
+        <profile>
+            <id>toolchains</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-toolchains-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>toolchain</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <toolchains>
+                                <jdk>
+                                    <version>${java.version}</version>
+                                </jdk>
+                            </toolchains>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>
