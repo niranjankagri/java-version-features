@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Java 22 to 25: stream gatherers, scoped values, flexible constructor bodies, module imports, compact source files, unnamed variables, the foreign function API, key derivation.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.niranjankagri</groupId>
+        <artifactId>java-version-features</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>java25</artifactId>
+    <name>Java 25 features</name>
+
+    <properties>
+        <java.version>25</java.version>
+        <!-- The foreign function test calls C code; this allows it without a "restricted method" warning. -->
+        <test.jvm.args>--enable-native-access=ALL-UNNAMED</test.jvm.args>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.niranjankagri</groupId>
+            <artifactId>feature-support</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
